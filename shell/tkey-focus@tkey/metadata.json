@@ -1,0 +1,6 @@
+{
+  "uuid": "tkey-focus@tkey",
+  "name": "tkey focus",
+  "description": "Tells the tkey input daemon which application has the keyboard, so it can stay off in terminals.",
+  "shell-version": ["45", "46", "47", "48"]
+}
