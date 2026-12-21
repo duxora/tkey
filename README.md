@@ -67,6 +67,9 @@ The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
 or tap Ctrl+Shift+Alt together, without another key, to toggle Vietnamese.
 Password fields using secure input are not converted.
 
+Run the end-to-end self-test with `python -m tkey.macos --selftest`.
+Stop the tkey agent first; the self-test needs Accessibility permission and a free keyboard.
+
 ## Use
 
 | Key | Does |

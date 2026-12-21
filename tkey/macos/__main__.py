@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from . import menubar, tap
+from . import menubar, selftest, tap
 from .session import Session
 
 
@@ -11,6 +11,7 @@ def parse_args(argv):
     parser.add_argument("--new-style", action="store_true")
     parser.add_argument("--no-menubar", action="store_true")
     parser.add_argument("--check-permissions", action="store_true")
+    parser.add_argument("--selftest", action="store_true")
     return parser.parse_args(argv)
 
 
@@ -28,6 +29,8 @@ def check_permissions():
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.selftest:
+        raise SystemExit(0 if selftest.run(method=args.method) else 1)
     if args.check_permissions:
         accessibility, input_monitoring = check_permissions()
         if accessibility and input_monitoring:
