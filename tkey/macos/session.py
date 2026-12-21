@@ -1,4 +1,5 @@
 from ..engine import Engine
+from ..textdiff import edit
 from .keymap import BREAK_KEYCODES, DELETE, char_for
 
 
@@ -31,7 +32,4 @@ class Session:
         new = self.engine.feed(ch)
         if old == new:
             return 0, ch
-        same = 0
-        while same < min(len(old), len(new)) and old[same] == new[same]:
-            same += 1
-        return len(old) - same, new[same:]
+        return edit(shown=old, wanted=new)

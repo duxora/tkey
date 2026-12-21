@@ -21,6 +21,7 @@ from evdev import UInput, ecodes as e
 
 from .charmap import DIGIT_KEYCODE, KEY_BACKSPACE, KEY_LVL3, KEY_LVL5, KEYCODE, plan
 from .engine import Engine
+from .textdiff import edit
 
 NAME = "tkey virtual keyboard"
 SHIFTS = {e.KEY_LEFTSHIFT, e.KEY_RIGHTSHIFT}
@@ -253,10 +254,8 @@ class Daemon:
         """The screen shows `shown`; make it show `wanted`."""
         if shown == wanted:
             return
-        same = 0
-        while same < min(len(shown), len(wanted)) and shown[same] == wanted[same]:
-            same += 1
-        self.rewrite(len(shown) - same, wanted[same:])
+        backspaces, text = edit(shown=shown, wanted=wanted)
+        self.rewrite(backspaces=backspaces, text=text)
 
     def check_focus(self):
         """Read which application has the keyboard; stay off in terminals."""
