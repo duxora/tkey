@@ -53,8 +53,7 @@ repo="$(cd "$(dirname "$0")" && pwd -P)"
 python3 -m venv "$venv"
 "$venv/bin/python" -m pip install pyobjc-framework-Quartz rumps
 if ! (cd "$repo" && "$venv/bin/python" -m tkey.macos --check-permissions); then
-    echo "Grant Accessibility and Input Monitoring to $venv/bin/python in System Settings, then run the same install command again." >&2
-    exit 1
+    echo "Warning: the permission check ran under the current terminal and may differ from the background agent. Grant Accessibility and Input Monitoring to $venv/bin/python in System Settings. The agent logs \"grant Accessibility and Input Monitoring\" to $HOME/Library/Logs/tkey.log and retries every 30 seconds until granted. Continuing installation." >&2
 fi
 if launchctl print "$domain/com.tkey.macos" >/dev/null 2>&1; then
     if ! launchctl bootout "$domain/com.tkey.macos"; then

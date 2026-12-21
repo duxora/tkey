@@ -57,10 +57,12 @@ write Vietnamese text. Requires Python 3.9 or newer.
     ./install_macos.sh uninstall
 
 The installer creates a dedicated venv and a LaunchAgent that starts tkey at
-login. Keep the repository in place. The first install may stop at the permission
-check. Grant Accessibility and Input Monitoring to
-`~/.local/share/tkey/venv/bin/python` in System Settings, then run the same install
-command again. Re-running install changes the method and style to the supplied
+login. Keep the repository in place. A failed permission check prints a warning
+and installation continues: the check runs under the current terminal and may
+differ from the background agent. Grant Accessibility and Input Monitoring to
+`~/.local/share/tkey/venv/bin/python` in System Settings. The agent logs
+"grant Accessibility and Input Monitoring" and retries every 30 seconds until
+granted. Re-running install changes the method and style to the supplied
 options. Startup output and errors go to `~/Library/Logs/tkey.log`.
 
 The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
