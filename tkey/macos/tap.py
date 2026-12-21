@@ -1,22 +1,23 @@
 from . import inject
 
+SHIFT, CAPS, CTRL, ALT, CMD = 0x20000, 0x10000, 0x40000, 0x80000, 0x100000
+CHORD = SHIFT | CTRL | ALT
+
 
 def flags_of(flags):
-    return bool(flags & 0x20000), bool(flags & 0x10000), bool(flags & 0x1C0000)
+    return bool(flags & SHIFT), bool(flags & CAPS), bool(flags & (CTRL | ALT | CMD))
 
 
 class Toggle:
     def __init__(self):
-        self.armed = False
-        self.used = False
+        self.armed = self.used = False
         self.held = 0
 
     def on_flags(self, flags):
-        held = flags & 0xE0000
-        self.held = held
-        if held == 0xE0000:
+        self.held = flags & CHORD
+        if self.held == CHORD:
             self.armed = True
-        if held:
+        if self.held:
             return False
         fire = self.armed and not self.used
         self.armed = self.used = False
@@ -46,8 +47,7 @@ def handle(session, toggle, kind, keycode, flags, send):
 
 
 def install(session, quartz=None, send=inject.send):
-    if quartz is None:
-        import Quartz as quartz
+    quartz = inject.quartz_api(quartz)
     toggle = Toggle()
     kinds = {quartz.kCGEventKeyDown: "key", quartz.kCGEventFlagsChanged: "flags"}
     for kind in (quartz.kCGEventLeftMouseDown, quartz.kCGEventRightMouseDown,
@@ -67,8 +67,7 @@ def install(session, quartz=None, send=inject.send):
         return None if result == "swallow" else event
 
     tap = quartz.CGEventTapCreate(quartz.kCGSessionEventTap, quartz.kCGHeadInsertEventTap,
-                                 quartz.kCGEventTapOptionDefault,
-                                 sum(1 << kind for kind in kinds), callback, None)
+                                 quartz.kCGEventTapOptionDefault, sum(1 << kind for kind in kinds), callback, None)
     if tap is None:
         raise RuntimeError("grant Accessibility and Input Monitoring")
     source = quartz.CFMachPortCreateRunLoopSource(None, tap, 0)
@@ -77,7 +76,6 @@ def install(session, quartz=None, send=inject.send):
 
 
 def run(session, quartz=None, send=inject.send):
-    if quartz is None:
-        import Quartz as quartz
+    quartz = inject.quartz_api(quartz)
     install(session=session, quartz=quartz, send=send)
     quartz.CFRunLoopRun()

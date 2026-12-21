@@ -4,9 +4,8 @@ LETTERS = dict(zip(
     "asdfhgzxcvbqwerytouipljknm",
 ))
 DIGITS = dict(zip((18, 19, 20, 21, 22, 23, 25, 26, 28, 29), "1234659780"))
-BREAK_KEYCODES = frozenset({
-    49, 36, 48, 53, 123, 124, 125, 126, 117, 115, 119, 116, 121,
-})
+DELETE = 51
+BREAK_KEYCODES = frozenset({49, 36, 48, 53, 123, 124, 125, 126, 117, 115, 119, 116, 121})
 
 
 def char_for(keycode, shift, caps):

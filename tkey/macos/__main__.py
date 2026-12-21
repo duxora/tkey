@@ -17,15 +17,13 @@ def main(argv=None):
     args = parse_args(argv)
     session = Session(method=args.method, new_style=args.new_style)
     try:
-        if args.no_menubar:
-            tap.run(session)
-        else:
+        if not args.no_menubar:
             try:
-                menubar.run(session)
+                return menubar.run(session)
             except ImportError as error:
                 if error.name != "rumps":
                     raise
-                tap.run(session)
+        tap.run(session)
     except RuntimeError as error:
         print(error, file=sys.stderr)
         raise SystemExit(1)

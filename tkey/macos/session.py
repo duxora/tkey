@@ -1,5 +1,5 @@
 from ..engine import Engine
-from .keymap import BREAK_KEYCODES, char_for
+from .keymap import BREAK_KEYCODES, DELETE, char_for
 
 
 class Session:
@@ -20,7 +20,7 @@ class Session:
         if cmd_ctrl_alt or keycode in BREAK_KEYCODES:
             self.reset()
             return None
-        if keycode == 51:
+        if keycode == DELETE:
             self.engine.backspace()
             return None
         ch = char_for(keycode=keycode, shift=shift, caps=caps)
