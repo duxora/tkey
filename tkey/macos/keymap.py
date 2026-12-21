@@ -13,4 +13,4 @@ def char_for(keycode, shift, caps):
     if keycode in LETTERS:
         ch = LETTERS[keycode]
         return ch.upper() if shift != caps else ch
-    return DIGITS.get(keycode)
+    return None if shift else DIGITS.get(keycode)

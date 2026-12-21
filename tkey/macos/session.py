@@ -25,6 +25,7 @@ class Session:
             return None
         ch = char_for(keycode=keycode, shift=shift, caps=caps)
         if ch is None:
+            self.reset()
             return None
         old = self.engine.render()
         new = self.engine.feed(ch)

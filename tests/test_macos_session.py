@@ -90,12 +90,56 @@ class SessionTest(unittest.TestCase):
         ))
         self.assertIsNone(char_for(keycode=999, shift=False, caps=False))
 
+    def test_shifted_digit_passes_through(self):
+        session = Session(method="vni")
+        self.assertIsNone(session.on_key(
+            keycode=19, shift=True, caps=False, cmd_ctrl_alt=False,
+        ))
+        self.assertIsNone(char_for(keycode=19, shift=True, caps=False))
+
+    def test_shifted_digit_resets_previous_word(self):
+        session = Session(method="vni")
+        replay(session=session, keys="tie")
+        session.on_key(keycode=19, shift=True, caps=False, cmd_ctrl_alt=False)
+        self.assertEqual(session.engine.render(), "")
+        replay(session=session, keys="a")
+        self.assertEqual(session.on_key(
+            keycode=18, shift=False, caps=False, cmd_ctrl_alt=False,
+        ), (1, "á"))
+        self.assertEqual(session.engine.render(), "á")
+
+    def test_comma_passes_through_and_resets_previous_word(self):
+        session = Session(method="vni")
+        replay(session=session, keys="tie")
+        self.assertIsNone(session.on_key(
+            keycode=43, shift=False, caps=False, cmd_ctrl_alt=False,
+        ))
+        self.assertEqual(session.engine.render(), "")
+        self.assertEqual(replay(session=session, keys="a1"), "á")
+
+    def test_unshifted_digit_still_applies_tone(self):
+        session = Session(method="vni")
+        replay(session=session, keys="a")
+        self.assertEqual(session.on_key(
+            keycode=18, shift=False, caps=False, cmd_ctrl_alt=False,
+        ), (1, "á"))
+
+    def test_delete_passes_through_without_resetting_nonempty_word(self):
+        session = Session(method="vni")
+        replay(session=session, keys="tien")
+        self.assertIsNone(session.on_key(
+            keycode=51, shift=False, caps=False, cmd_ctrl_alt=False,
+        ))
+        self.assertEqual(session.engine.render(), "tie")
+
     def test_keymap_matches_every_letter_and_digit(self):
         for ch, code in KEYS.items():
             for shift in (False, True):
                 for caps in (False, True):
                     with self.subTest(ch=ch, shift=shift, caps=caps):
                         want = ch.upper() if ch.isalpha() and shift != caps else ch
+                        if ch.isdigit() and shift:
+                            want = None
                         self.assertEqual(char_for(keycode=code, shift=shift, caps=caps), want)
 
     def test_replay_matches_engine_for_ten_vni_and_five_telex_words(self):
