@@ -45,7 +45,7 @@ def handle(session, toggle, kind, keycode, flags, send):
         return "pass"
 
 
-def run(session, quartz=None, send=inject.send):
+def install(session, quartz=None, send=inject.send):
     if quartz is None:
         import Quartz as quartz
     toggle = Toggle()
@@ -73,4 +73,11 @@ def run(session, quartz=None, send=inject.send):
         raise RuntimeError("grant Accessibility and Input Monitoring")
     source = quartz.CFMachPortCreateRunLoopSource(None, tap, 0)
     quartz.CFRunLoopAddSource(quartz.CFRunLoopGetCurrent(), source, quartz.kCFRunLoopCommonModes)
+    return tap
+
+
+def run(session, quartz=None, send=inject.send):
+    if quartz is None:
+        import Quartz as quartz
+    install(session=session, quartz=quartz, send=send)
     quartz.CFRunLoopRun()

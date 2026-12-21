@@ -15,6 +15,8 @@ Unikey works on Windows. No preedit underline, no ibus or fcitx.
 
 ## Install
 
+The instructions below are for Linux.
+
 Tested on Ubuntu 24.04 with GNOME on Wayland. X11 sessions are not supported.
 
     git clone https://github.com/tuandm/tkey.git
@@ -44,6 +46,23 @@ What it puts on the machine:
 Other desktops (KDE, Sway, Hyprland) and other distros (Fedora, Arch) are not
 tested. There `install.sh` installs the files and prints how to add the
 `tkey:vn` option by hand; tkey then stays on in terminals too.
+
+## macOS
+
+The macOS port uses CGEventTap to intercept keys and Unicode injection to
+write Vietnamese text. Requires Python 3.9 or newer.
+
+    ./install_macos.sh install                         # VNI
+    ./install_macos.sh install --method telex --new-style
+    ./install_macos.sh uninstall
+
+The installer creates a dedicated venv and a LaunchAgent that starts tkey at
+login. Keep the repository in place. Grant Accessibility and Input Monitoring
+to `~/.local/share/tkey/venv/bin/python` in System Settings.
+
+The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
+or tap Ctrl+Shift+Alt together, without another key, to toggle Vietnamese.
+Password fields using secure input are not converted.
 
 ## Use
 
