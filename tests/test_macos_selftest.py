@@ -1,6 +1,5 @@
 import contextlib
 import io
-import os
 import unittest
 from unittest.mock import patch
 
@@ -23,11 +22,24 @@ class SelftestTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             selftest.plan_keys("é")
 
-    def test_other_process_refuses_before_importing_pyobjc(self):
+    def test_parent_process_does_not_refuse_before_importing_pyobjc(self):
         output = io.StringIO()
-        with patch.object(target=selftest.subprocess, attribute="run") as probe:
+        with patch.object(target=selftest.os, attribute="getppid", return_value=202), patch.object(
+            target=selftest.subprocess, attribute="run"
+        ) as probe, patch.dict("sys.modules", {"AppKit": None}):
             probe.return_value.returncode = 0
-            probe.return_value.stdout = f"{os.getpid()}\n{os.getpid() + 1}\n"
+            probe.return_value.stdout = "202\n"
+            with contextlib.redirect_stdout(output), self.assertRaises(ModuleNotFoundError):
+                selftest.run()
+        self.assertNotIn(member="Stop the other tkey.macos process", container=output.getvalue())
+
+    def test_unrelated_process_refuses_before_importing_pyobjc(self):
+        output = io.StringIO()
+        with patch.object(target=selftest.os, attribute="getpid", return_value=101), patch.object(
+            target=selftest.os, attribute="getppid", return_value=202
+        ), patch.object(target=selftest.subprocess, attribute="run") as probe:
+            probe.return_value.returncode = 0
+            probe.return_value.stdout = "101\n202\n303\n"
             with contextlib.redirect_stdout(output):
                 self.assertFalse(selftest.run())
         self.assertIn(member="Stop the other tkey.macos process", container=output.getvalue())

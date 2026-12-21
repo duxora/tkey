@@ -25,7 +25,8 @@ def run(method="vni"):
     if processes.returncode not in (0, 1):
         print("Cannot check for another tkey.macos process")
         return False
-    if any(pid != str(os.getpid()) for pid in processes.stdout.split()):
+    if any(pid not in (str(os.getpid()), str(os.getppid()))
+           for pid in processes.stdout.split()):
         print("Stop the other tkey.macos process before running the self-test")
         return False
     import AppKit
