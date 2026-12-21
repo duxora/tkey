@@ -74,3 +74,11 @@ class MainTest(unittest.TestCase):
                 main.main(["--no-menubar"])
         self.assertEqual(first=error.exception.code, second=1)
         self.assertEqual(first=stderr.getvalue(), second="permissions required\n")
+
+    def test_selftest_runtime_error_exits_one_without_traceback(self):
+        stderr = io.StringIO()
+        with patch.object(target=main.selftest, attribute="run", side_effect=RuntimeError("permissions required")):
+            with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as error:
+                main.main(["--selftest"])
+        self.assertEqual(first=error.exception.code, second=1)
+        self.assertEqual(first=stderr.getvalue(), second="permissions required\n")

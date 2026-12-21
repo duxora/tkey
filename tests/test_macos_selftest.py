@@ -1,12 +1,28 @@
 import contextlib
 import io
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from tkey.macos import __main__ as main, selftest
 
 
 class SelftestTest(unittest.TestCase):
+    def test_tap_install_permission_error_includes_terminal_hint(self):
+        appkit = MagicMock()
+        quartz = MagicMock()
+        with patch.object(target=selftest.subprocess, attribute="run") as probe, patch.dict(
+            "sys.modules", {"AppKit": appkit, "Quartz": quartz}
+        ), patch.object(target=selftest.tap, attribute="install", side_effect=RuntimeError("permission denied")):
+            probe.return_value.returncode = 1
+            probe.return_value.stdout = ""
+            with self.assertRaises(RuntimeError) as error:
+                selftest.run()
+        self.assertEqual(str(error.exception),
+                         "grant Accessibility and Input Monitoring to the app running this command "
+                         "(your terminal), then retry")
+        quartz.CFMachPortInvalidate.assert_not_called()
+        appkit.NSWindow.alloc.return_value.initWithContentRect_styleMask_backing_defer_.return_value.close.assert_called_once_with()
+
     def test_vni_key_plan_preserves_order_without_shift(self):
         self.assertEqual(first=selftest.plan_keys("tie61ng"), second=[
             (17, False), (34, False), (14, False), (22, False),

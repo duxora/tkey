@@ -51,7 +51,13 @@ def run(method="vni"):
              ("toggle off", "vni", "tie61ng", True, "tie61ng"),
              ("telex", "telex", "tieesng", False, "tiếng")]
     try:
-        event_tap = tap.install(session=session, quartz=Quartz)
+        try:
+            event_tap = tap.install(session=session, quartz=Quartz)
+        except RuntimeError as error:
+            raise RuntimeError(
+                "grant Accessibility and Input Monitoring to the app running this command "
+                "(your terminal), then retry"
+            ) from error
         for name, case_method, keys, toggle_off, expected in cases:
             session.engine = Session(method=case_method, new_style=False).engine
             session.enabled = True

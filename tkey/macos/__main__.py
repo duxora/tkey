@@ -29,9 +29,7 @@ def check_permissions():
 
 def main(argv=None):
     args = parse_args(argv)
-    if args.selftest:
-        raise SystemExit(0 if selftest.run(method=args.method) else 1)
-    if args.check_permissions:
+    if args.check_permissions and not args.selftest:
         accessibility, input_monitoring = check_permissions()
         if accessibility and input_monitoring:
             print("ok")
@@ -41,8 +39,10 @@ def main(argv=None):
         if not input_monitoring:
             print("Missing Input Monitoring permission", file=sys.stderr)
         raise SystemExit(1)
-    session = Session(method=args.method, new_style=args.new_style)
     try:
+        if args.selftest:
+            raise SystemExit(0 if selftest.run(method=args.method) else 1)
+        session = Session(method=args.method, new_style=args.new_style)
         if not args.no_menubar:
             try:
                 return menubar.run(session)
