@@ -7,6 +7,40 @@ from tkey.macos import __main__ as main, menubar
 
 
 class MainTest(unittest.TestCase):
+    def test_check_permissions_is_false_by_default(self):
+        self.assertFalse(main.parse_args([]).check_permissions)
+
+    def test_check_permissions_flag_enables_check(self):
+        self.assertTrue(main.parse_args(["--check-permissions"]).check_permissions)
+
+    def assert_permission_check(self, permissions, exit_code, message):
+        stdout = io.StringIO()
+        stderr = io.StringIO()
+        with patch.object(target=main, attribute="check_permissions", return_value=permissions), patch.object(
+            target=main.tap, attribute="run"
+        ) as tap_run, patch.object(target=main.menubar, attribute="run") as menubar_run:
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+                with self.assertRaises(SystemExit) as error:
+                    main.main(["--check-permissions"])
+        self.assertEqual(first=error.exception.code, second=exit_code)
+        self.assertEqual(first=stdout.getvalue(), second="ok\n" if exit_code == 0 else "")
+        self.assertEqual(first=stderr.getvalue(), second=message)
+        tap_run.assert_not_called()
+        menubar_run.assert_not_called()
+
+    def test_permission_check_exits_zero_when_both_permissions_pass(self):
+        self.assert_permission_check(permissions=(True, True), exit_code=0, message="")
+
+    def test_permission_check_exits_one_when_accessibility_is_missing(self):
+        self.assert_permission_check(
+            permissions=(False, True), exit_code=1, message="Missing Accessibility permission\n"
+        )
+
+    def test_permission_check_exits_one_when_input_monitoring_is_missing(self):
+        self.assert_permission_check(
+            permissions=(True, False), exit_code=1, message="Missing Input Monitoring permission\n"
+        )
+
     def test_defaults_keep_vni_old_style_and_menubar(self):
         args = main.parse_args([])
         self.assertEqual(first=args.method, second="vni")

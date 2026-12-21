@@ -57,8 +57,11 @@ write Vietnamese text. Requires Python 3.9 or newer.
     ./install_macos.sh uninstall
 
 The installer creates a dedicated venv and a LaunchAgent that starts tkey at
-login. Keep the repository in place. Grant Accessibility and Input Monitoring
-to `~/.local/share/tkey/venv/bin/python` in System Settings.
+login. Keep the repository in place. The first install may stop at the permission
+check. Grant Accessibility and Input Monitoring to
+`~/.local/share/tkey/venv/bin/python` in System Settings, then run the same install
+command again. Re-running install changes the method and style to the supplied
+options. Startup output and errors go to `~/Library/Logs/tkey.log`.
 
 The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
 or tap Ctrl+Shift+Alt together, without another key, to toggle Vietnamese.
@@ -69,9 +72,9 @@ Password fields using secure input are not converted.
 | Key | Does |
 |---|---|
 | Ctrl+Shift+Alt (tap, no other key) | Vietnamese on/off |
-| both Shift + Esc | stop the daemon |
+| both Shift + Esc (Linux only) | stop the daemon |
 
-Options: `--method vni|telex`, `--new-style` (hoà, thuỷ), `--delay-us N`.
+Options: `--method vni|telex`, `--new-style` (hoà, thuỷ), `--delay-us N` (Linux only).
 
 ## Checks
 

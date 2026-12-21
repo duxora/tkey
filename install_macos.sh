@@ -20,9 +20,15 @@ shift
 case "$action" in
     uninstall)
         [ "$#" -eq 0 ] || usage
-        launchctl bootout "$domain/com.tkey.macos" || true
+        if launchctl print "$domain/com.tkey.macos" >/dev/null 2>&1; then
+            if ! launchctl bootout "$domain/com.tkey.macos"; then
+                echo "Could not unload tkey; keeping the plist and venv." >&2
+                exit 1
+            fi
+        fi
         rm -f "$plist"
         rm -rf "$venv"
+        echo "Permission grants remain and can be removed in System Settings."
         exit 0
         ;;
     install) ;;
@@ -46,7 +52,17 @@ done
 repo="$(cd "$(dirname "$0")" && pwd -P)"
 python3 -m venv "$venv"
 "$venv/bin/python" -m pip install pyobjc-framework-Quartz rumps
-mkdir -p "$HOME/Library/LaunchAgents"
+if ! (cd "$repo" && "$venv/bin/python" -m tkey.macos --check-permissions); then
+    echo "Grant Accessibility and Input Monitoring to $venv/bin/python in System Settings, then run the same install command again." >&2
+    exit 1
+fi
+if launchctl print "$domain/com.tkey.macos" >/dev/null 2>&1; then
+    if ! launchctl bootout "$domain/com.tkey.macos"; then
+        echo "Could not unload tkey; keeping the existing plist." >&2
+        exit 1
+    fi
+fi
+mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 xml() {
     local value="$1"
     value="${value//&/&amp;}"
@@ -61,7 +77,10 @@ xml() {
     printf '<string>-m</string><string>tkey.macos</string><string>--method</string><string>%s</string>\n' "$method"
     if "$new_style"; then printf '%s\n' '<string>--new-style</string>'; fi
     printf '</array><key>WorkingDirectory</key><string>%s</string>\n' "$(xml "$repo")"
+    printf '<key>StandardOutPath</key><string>%s</string>\n' "$(xml "$HOME/Library/Logs/tkey.log")"
+    printf '<key>StandardErrorPath</key><string>%s</string>\n' "$(xml "$HOME/Library/Logs/tkey.log")"
+    printf '%s\n' '<key>ThrottleInterval</key><integer>30</integer>'
     printf '%s\n' '<key>RunAtLoad</key><true/><key>KeepAlive</key><true/></dict></plist>'
 } > "$plist"
 launchctl bootstrap "$domain" "$plist"
-echo "Grant Accessibility and Input Monitoring to $venv/bin/python in System Settings."
+echo "tkey installed. Logs: $HOME/Library/Logs/tkey.log"

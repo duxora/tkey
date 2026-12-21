@@ -10,11 +10,34 @@ def parse_args(argv):
     parser.add_argument("--method", choices=("vni", "telex"), default="vni")
     parser.add_argument("--new-style", action="store_true")
     parser.add_argument("--no-menubar", action="store_true")
+    parser.add_argument("--check-permissions", action="store_true")
     return parser.parse_args(argv)
+
+
+def check_permissions():
+    import Quartz
+
+    try:
+        from ApplicationServices import AXIsProcessTrusted
+    except ImportError:
+        accessibility = False
+    else:
+        accessibility = bool(AXIsProcessTrusted())
+    return accessibility, bool(Quartz.CGPreflightListenEventAccess())
 
 
 def main(argv=None):
     args = parse_args(argv)
+    if args.check_permissions:
+        accessibility, input_monitoring = check_permissions()
+        if accessibility and input_monitoring:
+            print("ok")
+            raise SystemExit(0)
+        if not accessibility:
+            print("Missing Accessibility permission", file=sys.stderr)
+        if not input_monitoring:
+            print("Missing Input Monitoring permission", file=sys.stderr)
+        raise SystemExit(1)
     session = Session(method=args.method, new_style=args.new_style)
     try:
         if not args.no_menubar:
