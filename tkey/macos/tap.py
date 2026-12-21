@@ -1,3 +1,5 @@
+import traceback
+
 from . import inject
 
 SHIFT, CAPS, CTRL, ALT, CMD = 0x20000, 0x10000, 0x40000, 0x80000, 0x100000
@@ -17,6 +19,8 @@ class Toggle:
         self.held = flags & CHORD
         if self.held == CHORD:
             self.armed = True
+        if flags & CMD:
+            self.used = True
         if self.held:
             return False
         fire = self.armed and not self.used
@@ -58,13 +62,21 @@ def install(session, quartz=None, send=inject.send):
         if kind in (quartz.kCGEventTapDisabledByTimeout,
                     quartz.kCGEventTapDisabledByUserInput):
             quartz.CGEventTapEnable(tap, True)
+            session.reset()
+            toggle.armed = toggle.used = False
+            toggle.held = 0
             return event
         if quartz.CGEventGetIntegerValueField(event, quartz.kCGEventSourceUserData) == inject.MARK:
             return event
-        result = handle(session=session, toggle=toggle, kind=kinds[kind],
-                        keycode=quartz.CGEventGetIntegerValueField(event, quartz.kCGKeyboardEventKeycode),
-                        flags=quartz.CGEventGetFlags(event), send=send)
-        return None if result == "swallow" else event
+        try:
+            result = handle(session=session, toggle=toggle, kind=kinds[kind],
+                            keycode=quartz.CGEventGetIntegerValueField(event, quartz.kCGKeyboardEventKeycode),
+                            flags=quartz.CGEventGetFlags(event), send=send)
+            return None if result == "swallow" else event
+        except Exception:
+            session.reset()
+            traceback.print_exc()
+            return event
 
     tap = quartz.CGEventTapCreate(quartz.kCGSessionEventTap, quartz.kCGHeadInsertEventTap,
                                  quartz.kCGEventTapOptionDefault, sum(1 << kind for kind in kinds), callback, None)

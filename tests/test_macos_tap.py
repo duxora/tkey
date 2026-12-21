@@ -1,5 +1,7 @@
+import io
 import unittest
-from unittest.mock import Mock
+from contextlib import redirect_stderr
+from unittest.mock import Mock, patch
 
 from tkey.macos import inject, tap
 from tkey.macos.session import Session
@@ -48,6 +50,48 @@ class FakeQuartz:
 
 
 class TapTest(unittest.TestCase):
+    def test_callback_send_failure_resets_and_fails_open(self):
+        q, session = FakeQuartz(), Session(method="vni")
+        session.on_key(keycode=0, shift=False, caps=False, cmd_ctrl_alt=False)
+        tap.install(session=session, quartz=q, send=Mock(side_effect=RuntimeError("send failed")))
+        event = {q.kCGKeyboardEventKeycode: 18}
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            result = q.callback(proxy=None, kind=q.kCGEventKeyDown, event=event, refcon=None)
+        self.assertIs(expr1=result, expr2=event)
+        self.assertEqual(first=session.engine.render(), second="")
+        self.assertIn(member="send failed", container=stderr.getvalue())
+
+    def test_disabled_tap_resets_composition_and_all_toggle_state(self):
+        for reason in ("kCGEventTapDisabledByTimeout", "kCGEventTapDisabledByUserInput"):
+            with self.subTest(reason=reason):
+                q, session, toggle = FakeQuartz(), Session(method="vni"), tap.Toggle()
+                with patch(target="tkey.macos.tap.Toggle", return_value=toggle):
+                    tap.install(session=session, quartz=q)
+                session.on_key(keycode=0, shift=False, caps=False, cmd_ctrl_alt=False)
+                toggle.on_flags(tap.CHORD)
+                toggle.on_key()
+                event = {}
+                self.assertIs(expr1=q.callback(
+                    proxy=None, kind=getattr(q, reason), event=event, refcon=None,
+                ), expr2=event)
+                self.assertEqual(first=session.engine.render(), second="")
+                self.assertEqual(first=(toggle.armed, toggle.used, toggle.held),
+                                 second=(False, False, 0))
+                q.CGEventTapEnable.assert_called_with("tap", True)
+
+    def test_command_at_any_chord_stage_prevents_toggle(self):
+        for flags in ((tap.CMD, tap.CMD | tap.CHORD, tap.CMD, 0),
+                      (tap.CHORD, tap.CHORD | tap.CMD, tap.CHORD, 0),
+                      (tap.CHORD, tap.CMD, 0)):
+            with self.subTest(flags=flags):
+                toggle = tap.Toggle()
+                for value in flags:
+                    self.assertFalse(toggle.on_flags(value))
+                self.assertFalse(toggle.on_flags(tap.CHORD | tap.CAPS))
+                self.assertTrue(toggle.on_flags(tap.CAPS))
+                self.assertFalse(toggle.on_flags(0))
+
     def test_inject_orders_backspaces_before_unicode_and_tags_every_event(self):
         q = FakeQuartz()
         inject.send(backspaces=2, text="á", quartz=q)

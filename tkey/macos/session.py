@@ -22,10 +22,13 @@ class Session:
             self.reset()
             return None
         if keycode == DELETE:
-            self.engine.backspace()
-            return None
+            old = self.engine.render()
+            new = self.engine.backspace()
+            if not old or old[:-1] == new:
+                return None
+            return edit(shown=old, wanted=new)
         ch = char_for(keycode=keycode, shift=shift, caps=caps)
-        if ch is None:
+        if ch is None or (ch.isdigit() and self.engine.method != "vni"):
             self.reset()
             return None
         old = self.engine.render()

@@ -30,6 +30,33 @@ def replay(session, keys, caps=False):
 
 
 class SessionTest(unittest.TestCase):
+    def test_backspace_relocates_vni_tone(self):
+        self.assertEqual(first=replay(session=Session(method="vni"), keys="hoa2n\b"),
+                         second="hòa")
+
+    def test_backspace_after_tieng_passes_through(self):
+        session = Session(method="vni")
+        replay(session=session, keys="tie61ng")
+        self.assertIsNone(session.on_key(
+            keycode=51, shift=False, caps=False, cmd_ctrl_alt=False,
+        ))
+        self.assertEqual(first=session.engine.render(), second="tiến")
+
+    def test_backspace_on_empty_word_passes_through(self):
+        self.assertIsNone(Session(method="vni").on_key(
+            keycode=51, shift=False, caps=False, cmd_ctrl_alt=False,
+        ))
+
+    def test_telex_digit_passes_through_and_resets(self):
+        for digit in "0123456789":
+            with self.subTest(digit=digit):
+                session = Session(method="telex")
+                replay(session=session, keys="tieesng")
+                self.assertIsNone(session.on_key(
+                    keycode=KEYS[digit], shift=False, caps=False, cmd_ctrl_alt=False,
+                ))
+                self.assertEqual(first=session.engine.render(), second="")
+
     def test_vni_tone_and_circumflex_rewrite(self):
         self.assertEqual(replay(session=Session(method="vni"), keys="tie61ng"), "tiếng")
 
