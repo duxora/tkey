@@ -15,6 +15,8 @@ Unikey works on Windows. No preedit underline, no ibus or fcitx.
 
 ## Install
 
+The instructions below are for Linux.
+
 Tested on Ubuntu 24.04 with GNOME on Wayland. X11 sessions are not supported.
 
     git clone https://github.com/tuandm/tkey.git
@@ -45,14 +47,39 @@ Other desktops (KDE, Sway, Hyprland) and other distros (Fedora, Arch) are not
 tested. There `install.sh` installs the files and prints how to add the
 `tkey:vn` option by hand; tkey then stays on in terminals too.
 
+## macOS
+
+The macOS port uses CGEventTap to intercept keys and Unicode injection to
+write Vietnamese text. Requires Python 3.9 or newer.
+
+    ./install_macos.sh install                         # VNI
+    ./install_macos.sh install --method telex --new-style
+    ./install_macos.sh uninstall
+
+The installer creates a dedicated venv and a LaunchAgent that starts tkey at
+login. Keep the repository in place. A failed permission check prints a warning
+and installation continues: the check runs under the current terminal and may
+differ from the background agent. Grant Accessibility and Input Monitoring to
+`~/.local/share/tkey/venv/bin/python` in System Settings. The agent logs
+"grant Accessibility and Input Monitoring" and retries every 30 seconds until
+granted. Re-running install changes the method and style to the supplied
+options. Startup output and errors go to `~/Library/Logs/tkey.log`.
+
+The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
+or tap Ctrl+Shift+Alt together, without another key, to toggle Vietnamese.
+Password fields using secure input are not converted.
+
+Run the end-to-end self-test with `python -m tkey.macos --selftest`.
+Stop the tkey agent first; the self-test needs Accessibility permission and a free keyboard.
+
 ## Use
 
 | Key | Does |
 |---|---|
 | Ctrl+Shift+Alt (tap, no other key) | Vietnamese on/off |
-| both Shift + Esc | stop the daemon |
+| both Shift + Esc (Linux only) | stop the daemon |
 
-Options: `--method vni|telex`, `--new-style` (hoà, thuỷ), `--delay-us N`.
+Options: `--method vni|telex`, `--new-style` (hoà, thuỷ), `--delay-us N` (Linux only).
 
 ## Checks
 
