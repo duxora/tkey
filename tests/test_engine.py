@@ -50,6 +50,31 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(typed("thuy3", new_style=True), "thuỷ")
         self.assertEqual(typed("hoa2", new_style=True), "hoà")
 
+    def assert_telex_both_styles(self, cases):
+        for new_style in (False, True):
+            for keys, want in cases.items():
+                with self.subTest(keys=keys, new_style=new_style):
+                    got = typed(keys, "telex", new_style=new_style)
+                    self.assertEqual(first=got, second=want)
+
+    def test_telex_uw_then_o_takes_horn_once_a_letter_follows(self):
+        self.assert_telex_both_styles({
+            "nguwoif": "người", "duwois": "dưới", "huwongs": "hướng",
+            "tuwoi": "tươi", "dduwocj": "được",
+        })
+
+    def test_telex_uw_then_o_keeps_uppercase(self):
+        self.assert_telex_both_styles({"DDUWOCJ": "ĐƯỢC"})
+
+    def test_backspace_keeps_the_added_horn(self):
+        self.assert_telex_both_styles({"nguwoi\b": "ngươ"})
+
+    def test_horn_shortcut_leaves_other_spellings_alone(self):
+        self.assert_telex_both_styles({
+            "thuowr": "thuở", "uwow": "ươ", "nguwowif": "người",
+            "dduwowcj": "được", "buwoo": "bưoo",
+        })
+
 
 class GeneratedFiles(unittest.TestCase):
     def test_xkb_folder_matches_the_charmap(self):
