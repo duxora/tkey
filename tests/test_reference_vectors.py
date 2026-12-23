@@ -15,9 +15,16 @@ def render_vector(row):
     words = []
     for word in row["keys"].split(" "):
         engine = Engine(method=row["method"], new_style=row["new_style"])
+        output = ""
         for char in word:
-            engine.feed(char)
-        words.append(engine.render())
+            # ASCII-only, as in Session.on_key: anything else ends the word and passes through.
+            if char.isascii() and (char.isalpha()
+                                   or char.isdigit() and row["method"] == "vni"):
+                engine.feed(char)
+            else:
+                output += engine.render() + char
+                engine.reset()
+        words.append(output + engine.render())
     return " ".join(words)
 
 
@@ -74,6 +81,21 @@ class ReferenceVectorsTest(unittest.TestCase):
         rows = [row for row in ROWS if row["source"] == "owner-report-2026-12-23"]
         self.assertEqual(first=len(rows), second=1)
         self.assertEqual(first=discrepancies(rows=rows, allowlist={}), second=[])
+
+    def test_punctuation_separated_word_converts_after_boundary(self):
+        row = dict(source="test", keys="anh/chij", method="telex", new_style=False,
+                   expected="anh/chị", behavior="transform")
+        self.assertEqual(first=discrepancies(rows=[row], allowlist={}), second=[])
+
+    def test_telex_digit_resets_word(self):
+        row = dict(source="test", keys="5trawm", method="telex", new_style=False,
+                   expected="5trăm", behavior="transform")
+        self.assertEqual(first=discrepancies(rows=[row], allowlist={}), second=[])
+
+    def test_vni_digit_still_acts_as_tone_mark(self):
+        row = dict(source="test", keys="a1", method="vni", new_style=False,
+                   expected="á", behavior="transform")
+        self.assertEqual(first=discrepancies(rows=[row], allowlist={}), second=[])
 
     def test_imported_row_counts(self):
         self.assertGreaterEqual(a=sum(row["source"] == "VietTelex" for row in ROWS), b=800)
