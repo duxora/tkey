@@ -32,7 +32,7 @@ class Toggle:
             self.used = True
 
 
-def handle(session, toggle, kind, keycode, flags, send):
+def handle(session, toggle, kind, keycode, flags, send, proxy=None):
     if kind == "mouse":
         session.reset()
     elif kind == "flags":
@@ -45,7 +45,10 @@ def handle(session, toggle, kind, keycode, flags, send):
                                 cmd_ctrl_alt=modifiers)
         if result is not None:
             backspaces, text = result
-            send(backspaces=backspaces, text=text)
+            if proxy is None:
+                send(backspaces=backspaces, text=text)
+            else:
+                send(backspaces=backspaces, text=text, proxy=proxy)
             return "swallow"
         return "pass"
 
@@ -71,7 +74,7 @@ def install(session, quartz=None, send=inject.send):
         try:
             result = handle(session=session, toggle=toggle, kind=kinds[kind],
                             keycode=quartz.CGEventGetIntegerValueField(event, quartz.kCGKeyboardEventKeycode),
-                            flags=quartz.CGEventGetFlags(event), send=send)
+                            flags=quartz.CGEventGetFlags(event), send=send, proxy=proxy)
             return None if result == "swallow" else event
         except Exception:
             session.reset()
