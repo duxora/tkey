@@ -1,0 +1,59 @@
+Offline Vietnamese reference vectors
+
+bamboo-core
+Repository: https://github.com/BambooEngine/bamboo-core
+Commit: b2e49a2b48c7d3772a3673142a7747eccd9d5f79
+File: bamboo_test.go
+
+The MIT License (MIT)
+
+Copyright (C) 2018 Luong Thanh Lam <ltlam93@gmail.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+VietTelex
+Repository: https://github.com/ptrinh/VietTelex
+Commit: e98ca9da0f29cc28d5750b0b2cdadd5ca21af066
+File: TelexCore/Tests/TelexCoreTests/Resources/telex_test_suite.csv
+
+MIT License
+
+Copyright (c) 2026 Phil Trinh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Owner report: owner-report-2026-12-23, supplied by the owner on 2026-12-23.
+Bamboo vectors retain only direct Vietnamese-mode render assertions. Editing, restoration, mixed English-mode sessions, and non-Telex layouts are excluded. The HIEEUR assertion uses the final word because upstream renders only the current word.
+VietTelex includes transform, keep_as_typed, and cancel_keep_composed only. Tone placement selects new_style only for final oa, oe, or uy with a tone on the final vowel; all other rows use the default False.
