@@ -7,7 +7,7 @@ def quartz_api(quartz):
     return quartz if quartz is not None else __import__("Quartz")
 
 
-def send(backspaces, text, quartz=None):
+def send(backspaces, text, quartz=None, proxy=None):
     quartz = quartz_api(quartz)
     for code, value in [(DELETE, "")] * backspaces + ([(0, text)] if text else []):
         for down in (True, False):
@@ -15,4 +15,7 @@ def send(backspaces, text, quartz=None):
             if value:
                 quartz.CGEventKeyboardSetUnicodeString(event, len(value), value)
             quartz.CGEventSetIntegerValueField(event, quartz.kCGEventSourceUserData, MARK)
-            quartz.CGEventPost(quartz.kCGHIDEventTap, event)
+            if proxy is None:
+                quartz.CGEventPost(quartz.kCGHIDEventTap, event)
+            else:
+                quartz.CGEventTapPostEvent(proxy, event)

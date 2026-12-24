@@ -4,6 +4,22 @@ from . import inject
 
 SHIFT, CAPS, CTRL, ALT, CMD = 0x20000, 0x10000, 0x40000, 0x80000, 0x100000
 CHORD = SHIFT | CTRL | ALT
+_app_switch_observers = []
+
+
+def watch_app_switch(session, workspace=None):
+    if workspace is None:
+        try:
+            import AppKit
+        except ImportError:
+            return None
+        workspace = AppKit.NSWorkspace.sharedWorkspace()
+
+    def callback(notification):
+        session.reset()
+
+    return workspace.notificationCenter().addObserverForName_object_queue_usingBlock_(
+        "NSWorkspaceDidActivateApplicationNotification", None, None, callback)
 
 
 def flags_of(flags):
@@ -32,7 +48,7 @@ class Toggle:
             self.used = True
 
 
-def handle(session, toggle, kind, keycode, flags, send):
+def handle(session, toggle, kind, keycode, flags, send, proxy=None):
     if kind == "mouse":
         session.reset()
     elif kind == "flags":
@@ -45,12 +61,15 @@ def handle(session, toggle, kind, keycode, flags, send):
                                 cmd_ctrl_alt=modifiers)
         if result is not None:
             backspaces, text = result
-            send(backspaces=backspaces, text=text)
+            if proxy is None:
+                send(backspaces=backspaces, text=text)
+            else:
+                send(backspaces=backspaces, text=text, proxy=proxy)
             return "swallow"
         return "pass"
 
 
-def install(session, quartz=None, send=inject.send):
+def install(session, quartz=None, send=inject.send, workspace=None):
     quartz = inject.quartz_api(quartz)
     toggle = Toggle()
     kinds = {quartz.kCGEventKeyDown: "key", quartz.kCGEventFlagsChanged: "flags"}
@@ -71,7 +90,7 @@ def install(session, quartz=None, send=inject.send):
         try:
             result = handle(session=session, toggle=toggle, kind=kinds[kind],
                             keycode=quartz.CGEventGetIntegerValueField(event, quartz.kCGKeyboardEventKeycode),
-                            flags=quartz.CGEventGetFlags(event), send=send)
+                            flags=quartz.CGEventGetFlags(event), send=send, proxy=proxy)
             return None if result == "swallow" else event
         except Exception:
             session.reset()
@@ -84,6 +103,9 @@ def install(session, quartz=None, send=inject.send):
         raise RuntimeError("grant Accessibility and Input Monitoring")
     source = quartz.CFMachPortCreateRunLoopSource(None, tap, 0)
     quartz.CFRunLoopAddSource(quartz.CFRunLoopGetCurrent(), source, quartz.kCFRunLoopCommonModes)
+    observer = watch_app_switch(session=session, workspace=workspace)
+    if observer is not None:
+        _app_switch_observers.append(observer)
     return tap
 
 

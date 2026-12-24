@@ -144,6 +144,11 @@ class Engine:
             k = idx[s.index("uơ")]
             if k + 2 < len(self.letters):
                 self.letters[k][0] = "ư"
+        # Only if the result is a real nucleus, so "buwoo" is not turned into "bươo".
+        if "ưo" in s and s.replace("ưo", "ươ") in NUCLEI:
+            k = idx[s.index("ưo")]
+            if k + 2 < len(self.letters):
+                self.letters[k + 1][0] = "ơ"
 
     def _act(self, key, upper):
         if self.method == "vni":
