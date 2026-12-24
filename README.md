@@ -69,6 +69,7 @@ options. Startup output and errors go to `~/Library/Logs/tkey.log`.
 
 The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
 or tap Ctrl+Shift+Alt together, without another key, to toggle Vietnamese.
+The icon starts near the right of the menu bar and can be moved with Cmd-drag.
 Switch Telex or VNI and new style from the menu bar; both choices are remembered.
 Password fields using secure input are not converted.
 

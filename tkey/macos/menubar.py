@@ -5,6 +5,16 @@ def title(enabled):
     return "VN" if enabled else "EN"
 
 
+def place_status_item(defaults=None):
+    if defaults is None:
+        import AppKit
+
+        defaults = AppKit.NSUserDefaults.standardUserDefaults()
+    if not defaults.boolForKey_("tkeyStatusItemPlaced"):
+        defaults.setDouble_forKey_(300.0, "NSStatusItem Preferred Position Item-0")
+        defaults.setBool_forKey_(True, "tkeyStatusItemPlaced")
+
+
 class MethodChooser:
     def __init__(self, session, save, items, style_item=None):
         self.session = session
@@ -38,6 +48,7 @@ class MethodChooser:
 def run(session):
     import rumps
 
+    place_status_item()
     app = rumps.App("tkey", title=title(session.enabled))
 
     def toggle(sender):

@@ -1,8 +1,49 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from tkey.macos.menubar import MethodChooser
+from tkey.macos.menubar import MethodChooser, place_status_item
 from tkey.macos.session import Session
+
+
+class FakeDefaults:
+    def __init__(self):
+        self.values = {}
+        self.writes = []
+
+    def boolForKey_(self, key):
+        return bool(self.values.get(key, False))
+
+    def setDouble_forKey_(self, value, key):
+        self.values[key] = value
+        self.writes.append((key, value))
+
+    def setBool_forKey_(self, value, key):
+        self.values[key] = value
+        self.writes.append((key, value))
+
+
+class StatusItemPlacementTest(unittest.TestCase):
+    def test_first_call_places_item_near_right_and_marks_it_placed(self):
+        defaults = FakeDefaults()
+        place_status_item(defaults)
+        self.assertEqual(defaults.values, {
+            "NSStatusItem Preferred Position Item-0": 300.0,
+            "tkeyStatusItemPlaced": True,
+        })
+        self.assertEqual(defaults.writes, [
+            ("NSStatusItem Preferred Position Item-0", 300.0),
+            ("tkeyStatusItemPlaced", True),
+        ])
+
+    def test_second_call_preserves_user_moved_position_without_writes(self):
+        defaults = FakeDefaults()
+        place_status_item(defaults)
+        defaults.values["NSStatusItem Preferred Position Item-0"] = 1500
+        defaults.writes.clear()
+        place_status_item(defaults)
+        self.assertEqual(defaults.values["NSStatusItem Preferred Position Item-0"], 1500)
+        self.assertIs(defaults.values["tkeyStatusItemPlaced"], True)
+        self.assertEqual(defaults.writes, [])
 
 
 class MethodChooserTest(unittest.TestCase):
