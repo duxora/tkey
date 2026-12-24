@@ -4,6 +4,22 @@ from . import inject
 
 SHIFT, CAPS, CTRL, ALT, CMD = 0x20000, 0x10000, 0x40000, 0x80000, 0x100000
 CHORD = SHIFT | CTRL | ALT
+_app_switch_observers = []
+
+
+def watch_app_switch(session, workspace=None):
+    if workspace is None:
+        try:
+            import AppKit
+        except ImportError:
+            return None
+        workspace = AppKit.NSWorkspace.sharedWorkspace()
+
+    def callback(notification):
+        session.reset()
+
+    return workspace.notificationCenter().addObserverForName_object_queue_usingBlock_(
+        "NSWorkspaceDidActivateApplicationNotification", None, None, callback)
 
 
 def flags_of(flags):
@@ -53,7 +69,7 @@ def handle(session, toggle, kind, keycode, flags, send, proxy=None):
         return "pass"
 
 
-def install(session, quartz=None, send=inject.send):
+def install(session, quartz=None, send=inject.send, workspace=None):
     quartz = inject.quartz_api(quartz)
     toggle = Toggle()
     kinds = {quartz.kCGEventKeyDown: "key", quartz.kCGEventFlagsChanged: "flags"}
@@ -87,6 +103,9 @@ def install(session, quartz=None, send=inject.send):
         raise RuntimeError("grant Accessibility and Input Monitoring")
     source = quartz.CFMachPortCreateRunLoopSource(None, tap, 0)
     quartz.CFRunLoopAddSource(quartz.CFRunLoopGetCurrent(), source, quartz.kCFRunLoopCommonModes)
+    observer = watch_app_switch(session=session, workspace=workspace)
+    if observer is not None:
+        _app_switch_observers.append(observer)
     return tap
 
 

@@ -49,7 +49,61 @@ class FakeQuartz:
         return event.get("flags", 0)
 
 
+class FakeWorkspace:
+    def __init__(self):
+        self.token = object()
+        self.registration = None
+
+    def notificationCenter(self):
+        return self
+
+    def addObserverForName_object_queue_usingBlock_(self, name, obj, queue, callback):
+        self.registration = (name, obj, queue)
+        self.callback = callback
+        return self.token
+
+
 class TapTest(unittest.TestCase):
+    def setUp(self):
+        self.workspace = FakeWorkspace()
+        watcher = tap.watch_app_switch
+        self.watcher_patch = patch(
+            target="tkey.macos.tap.watch_app_switch",
+            side_effect=lambda session, workspace=None: watcher(
+                session=session, workspace=self.workspace if workspace is None else workspace),
+        )
+        self.watcher_patch.start()
+        self.addCleanup(self.watcher_patch.stop)
+        self.addCleanup(tap._app_switch_observers.clear)
+
+    def test_app_activation_observer_uses_workspace_notification_center(self):
+        token = tap.watch_app_switch(session=Session(method="telex"), workspace=self.workspace)
+        self.assertIs(expr1=token, expr2=self.workspace.token)
+        self.assertEqual(first=self.workspace.registration,
+                         second=("NSWorkspaceDidActivateApplicationNotification", None, None))
+
+    def test_app_activation_discards_old_word_before_next_key(self):
+        session = Session(method="telex")
+        tap.watch_app_switch(session=session, workspace=self.workspace)
+        for keycode in (9, 34, 14):
+            session.on_key(keycode=keycode, shift=False, caps=False, cmd_ctrl_alt=False)
+        self.assertEqual(first=session.engine.render(), second="vie")
+        self.workspace.callback(None)
+        self.assertEqual(first=session.engine.render(), second="")
+        self.assertEqual(first=session.on_key(
+            keycode=14, shift=False, caps=False, cmd_ctrl_alt=False), second=(0, "e"))
+
+    def test_missing_appkit_does_not_raise(self):
+        self.watcher_patch.stop()
+        with patch.dict(in_dict="sys.modules", values={"AppKit": None}):
+            self.assertIsNone(tap.watch_app_switch(session=Session(method="telex")))
+
+    def test_install_registers_and_retains_app_activation_observer(self):
+        tap.install(session=Session(method="telex"), quartz=FakeQuartz(),
+                    workspace=self.workspace)
+        self.assertIsNotNone(self.workspace.registration)
+        self.assertIn(member=self.workspace.token, container=tap._app_switch_observers)
+
     def test_callback_send_failure_resets_and_fails_open(self):
         q, session = FakeQuartz(), Session(method="vni")
         session.on_key(keycode=0, shift=False, caps=False, cmd_ctrl_alt=False)
