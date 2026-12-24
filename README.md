@@ -69,6 +69,7 @@ options. Startup output and errors go to `~/Library/Logs/tkey.log`.
 
 The menu bar shows VN when enabled and EN when disabled. Use its toggle menu
 or tap Ctrl+Shift+Alt together, without another key, to toggle Vietnamese.
+Switch Telex or VNI and new style from the menu bar; both choices are remembered.
 Password fields using secure input are not converted.
 
 Run the end-to-end self-test with `python -m tkey.macos --selftest`.

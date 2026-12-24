@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from . import menubar, selftest, tap
+from . import menubar, prefs, selftest, tap
 from .session import Session
 
 
@@ -43,7 +43,14 @@ def main(argv=None):
     try:
         if args.selftest:
             raise SystemExit(0 if selftest.run(method=args.method) else 1)
-        session = Session(method=args.method, new_style=args.new_style,
+        values = prefs.load()
+        method = values.get("method")
+        if method not in ("vni", "telex"):
+            method = args.method
+        new_style = values.get("new_style")
+        if not isinstance(new_style, bool):
+            new_style = args.new_style
+        session = Session(method=method, new_style=new_style,
                           restore=args.restore_english)
         if not args.no_menubar:
             try:
