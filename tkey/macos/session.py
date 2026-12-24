@@ -4,8 +4,8 @@ from .keymap import BREAK_KEYCODES, DELETE, char_for
 
 
 class Session:
-    def __init__(self, method, new_style=False):
-        self.engine = Engine(method=method, new_style=new_style)
+    def __init__(self, method, new_style=False, restore=False):
+        self.engine = Engine(method=method, new_style=new_style, restore=restore)
         self.enabled = True
 
     def reset(self):

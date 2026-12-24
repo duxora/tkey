@@ -2,7 +2,7 @@
 set -eu
 
 usage() {
-    echo "Usage: $0 install [--method vni|telex] [--new-style] | uninstall" >&2
+    echo "Usage: $0 install [--method vni|telex] [--new-style] [--restore-english] | uninstall" >&2
     exit 1
 }
 
@@ -37,6 +37,7 @@ esac
 
 method=vni
 new_style=false
+restore_english=false
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --method)
@@ -45,6 +46,7 @@ while [ "$#" -gt 0 ]; do
             shift 2
             ;;
         --new-style) new_style=true; shift ;;
+        --restore-english) restore_english=true; shift ;;
         *) usage ;;
     esac
 done
@@ -75,6 +77,7 @@ xml() {
     printf '<string>%s/bin/python</string>\n' "$(xml "$venv")"
     printf '<string>-m</string><string>tkey.macos</string><string>--method</string><string>%s</string>\n' "$method"
     if "$new_style"; then printf '%s\n' '<string>--new-style</string>'; fi
+    if "$restore_english"; then printf '%s\n' '<string>--restore-english</string>'; fi
     printf '</array><key>WorkingDirectory</key><string>%s</string>\n' "$(xml "$repo")"
     printf '<key>StandardOutPath</key><string>%s</string>\n' "$(xml "$HOME/Library/Logs/tkey.log")"
     printf '<key>StandardErrorPath</key><string>%s</string>\n' "$(xml "$HOME/Library/Logs/tkey.log")"

@@ -9,6 +9,7 @@ def parse_args(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--method", choices=("vni", "telex"), default="vni")
     parser.add_argument("--new-style", action="store_true")
+    parser.add_argument("--restore-english", action="store_true")
     parser.add_argument("--no-menubar", action="store_true")
     parser.add_argument("--check-permissions", action="store_true")
     parser.add_argument("--selftest", action="store_true")
@@ -42,7 +43,8 @@ def main(argv=None):
     try:
         if args.selftest:
             raise SystemExit(0 if selftest.run(method=args.method) else 1)
-        session = Session(method=args.method, new_style=args.new_style)
+        session = Session(method=args.method, new_style=args.new_style,
+                          restore=args.restore_english)
         if not args.no_menubar:
             try:
                 return menubar.run(session)
