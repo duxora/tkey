@@ -51,6 +51,8 @@ class Engine:
 
     def reset(self):
         self.raw = []
+        self._restored = False
+        self._owner = []
         self._no_restore = False
         self.letters = []    # [lowercase char without tone, is_upper]
         self.tone = 0
@@ -124,9 +126,16 @@ class Engine:
         low = ch.lower()
         upper = ch != low
         self.raw.append([low, upper])
+        before = [c for c, _ in self.letters]
         if self.plain or not self._act(low, upper):
             self.letters.append([low, upper])
             self._close_uo()
+        if len(self.letters) > len(before):
+            owner = len(self.letters) - 1
+        else:
+            owner = next((i for i, (c, _) in enumerate(self.letters)
+                          if c != before[i]), None)
+        self._owner.append(owner)
         if (self.restore and not self.plain and not self._no_restore
                 and not self._can_be_vietnamese()):
             if (upper and ch.isalpha() and len(self.raw) > 1
@@ -134,6 +143,8 @@ class Engine:
                 self._no_restore = True
                 return self.render()
             self.letters = [letter[:] for letter in self.raw]
+            self._restored = True
+            self._owner = list(range(len(self.letters)))
             self.tone = 0
             self.plain = True
             self._w_made = None
@@ -153,8 +164,13 @@ class Engine:
             for c, m in zip(cluster, nucleus)) for nucleus in NUCLEI)
 
     def backspace(self):
-        if self.raw:
-            self.raw.pop()
+        if self._restored:
+            remaining = self.raw[:-1]
+            self.reset()
+            for key, upper in remaining:
+                self.feed(key.upper() if upper else key)
+            return self.render()
+        tone = self.tone
         if self.letters:
             self.letters.pop()
         if not self.letters:
@@ -163,6 +179,11 @@ class Engine:
                 self._split() is None and self._tone_at is not None
                 and self._tone_at < len(self.letters)):
             self.tone = 0
+        kept = [(key, owner) for key, owner in zip(self.raw, self._owner)
+                if (owner is not None and owner < len(self.letters))
+                or (owner is None and not (tone and not self.tone))]
+        self.raw = [key for key, _ in kept]
+        self._owner = [owner for _, owner in kept]
         return self.render()
 
     def _close_uo(self):

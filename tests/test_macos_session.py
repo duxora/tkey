@@ -30,6 +30,10 @@ def replay(session, keys, caps=False):
 
 
 class SessionTest(unittest.TestCase):
+    def test_backspace_replays_restored_vni_word(self):
+        self.assertEqual(first=replay(session=Session(method="vni", restore=True),
+                                      keys="khahn1\b\b\bnh1"), second="khánh")
+
     def test_backspace_relocates_vni_tone(self):
         self.assertEqual(first=replay(session=Session(method="vni"), keys="hoa2n\b"),
                          second="hòa")
