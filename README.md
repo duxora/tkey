@@ -97,6 +97,15 @@ libxkbcommon, so it proves the text an application would receive.
 `tests/test_against_bamboo.py` types every syllable of bamboo's dictionary four
 ways in VNI and Telex (19,863 sequences each) and requires the same word.
 
+## Releasing
+
+    git tag v0.1.0
+    git push origin v0.1.0
+
+A pushed `v*` tag runs the tests on Ubuntu and macOS. If they pass, it creates a
+GitHub release with generated notes and the source archives. A tag with a hyphen,
+such as `v0.2.0-rc.1`, becomes a pre-release.
+
 ## Known limits
 
 - It knows the focused application (GNOME only), not the field. Turn it off for passwords.
