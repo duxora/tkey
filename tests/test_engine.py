@@ -104,6 +104,34 @@ class EngineTest(unittest.TestCase):
             screen = (screen[:-backspaces] if backspaces else screen) + text
         self.assertEqual(first=screen, second="web")
 
+    def test_backspace_replays_restored_keys(self):
+        cases = (
+            ("vni", "khahn1\b\b\bnh1", "khánh"),
+            ("vni", "khahn\b\bnh1", "khánh"),
+            ("telex", "khahns\b\b\bnhs", "khánh"),
+            ("vni", "KHAHN1\b\b\bNH1", "KHÁNH"),
+            ("vni", "kha1hn\b\b", "khá"),
+            ("vni", "kha1hn\b\bnh", "khánh"),
+            ("vni", "khahn\b", "khah"),
+            ("telex", "web\b\b", "ư"),
+        )
+        for method, keys, want in cases:
+            with self.subTest(method=method, keys=keys):
+                self.assertEqual(first=typed(keys=keys, method=method, restore=True),
+                                 second=want)
+
+    def test_backspace_removes_keys_owned_by_deleted_letters(self):
+        for keys, want in (("kha1\bx", "khx"), ("tie61ng\b\b\b\bhx", "thx")):
+            with self.subTest(keys=keys):
+                self.assertEqual(first=typed(keys=keys, method="vni", restore=True),
+                                 second=want)
+
+    def test_backspace_after_undo_stays_literal(self):
+        for restore in (False, True):
+            with self.subTest(restore=restore):
+                self.assertEqual(first=typed(keys="a11\b1", method="vni", restore=restore),
+                                 second="a1")
+
     def test_macos_restore_flag_defaults_off_and_parses(self):
         from tkey.macos.__main__ import parse_args
         self.assertFalse(parse_args([]).restore_english)
