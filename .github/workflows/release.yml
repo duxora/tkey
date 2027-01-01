@@ -1,0 +1,50 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that CHANGELOG.md has an entry for this tag
+        run: /usr/bin/python3 -m tools.release_notes "$GITHUB_REF_NAME"
+      # The system Python, because apt installs evdev for that one only.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-evdev libxkbcommon0 xkb-data fcitx5-bamboo
+      - run: /usr/bin/python3 -m unittest discover -s tests -t .
+      - run: /usr/bin/python3 -m tools.check_xkb
+
+  test-macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # test_daemon needs evdev, which exists on Linux only.
+      - run: python3 -m unittest tests.test_engine tests.test_textdiff tests.test_reference_vectors
+      - run: python3 -m unittest discover -s tests -t . -p 'test_macos*.py'
+
+  release:
+    needs: [test-linux, test-macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Create the GitHub release
+        run: |
+          python3 -m tools.release_notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          flags=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md")
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}"

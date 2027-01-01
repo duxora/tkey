@@ -97,6 +97,28 @@ libxkbcommon, so it proves the text an application would receive.
 `tests/test_against_bamboo.py` types every syllable of bamboo's dictionary four
 ways in VNI and Telex (19,863 sequences each) and requires the same word.
 
+## Changelog and releases
+
+Every pull request that changes what users notice adds a line under
+`## [Unreleased]` in `CHANGELOG.md`, in the group Added, Changed, Fixed or
+Removed. Keep each entry on one line: GitHub shows line breaks in release notes.
+
+To release:
+
+1. Choose the version: a fix raises the last number, a new feature the middle one.
+2. In `CHANGELOG.md`, add a heading such as `## [0.1.0] - 2027-01-31` directly
+   below `## [Unreleased]`, so the entries move under it. Merge that to `main`.
+3. Tag that commit:
+
+       git switch main && git pull
+       git tag v0.1.0
+       git push origin v0.1.0
+
+The tag starts a workflow that checks the changelog entry, runs the tests on
+Ubuntu and macOS, and creates the GitHub release with that entry as its notes.
+If a step fails, nothing is released. A tag with a hyphen, such as
+`v0.2.0-rc.1`, becomes a pre-release and may use the Unreleased entries.
+
 ## Known limits
 
 - It knows the focused application (GNOME only), not the field. Turn it off for passwords.
