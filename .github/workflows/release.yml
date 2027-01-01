@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that CHANGELOG.md has an entry for this tag
+        run: /usr/bin/python3 -m tools.release_notes "$GITHUB_REF_NAME"
       # The system Python, because apt installs evdev for that one only.
       - run: |
           sudo apt-get update
@@ -39,8 +41,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Create the GitHub release
         run: |
-          flags=(--verify-tag --generate-notes)
+          python3 -m tools.release_notes "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notes.md"
+          flags=(--verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md")
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" "${flags[@]}"
